@@ -27,18 +27,37 @@ jobs:
           fi
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
-      - name: Check signing secrets
+      - name: Normalize and validate signing secrets
         shell: bash
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          INPUT_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          INPUT_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          INPUT_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          INPUT_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
         run: |
-          test -n "$KEYSTORE_B64" || (echo "Missing ANDROID_KEYSTORE_BASE64" && exit 1)
-          test -n "$KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS" && exit 1)
-          test -n "$KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD" && exit 1)
-          test -n "$STORE_PASSWORD" || (echo "Missing ANDROID_STORE_PASSWORD" && exit 1)
+          set -euo pipefail
+          KEYSTORE_B64="$INPUT_KEYSTORE_B64"
+          KEY_ALIAS="$INPUT_KEY_ALIAS"
+          KEY_PASSWORD="$INPUT_KEY_PASSWORD"
+          STORE_PASSWORD="$INPUT_STORE_PASSWORD"
+          case "$KEYSTORE_B64" in MARU_KEYSTORE_BASE64=*) KEYSTORE_B64="${KEYSTORE_B64#*=}";; esac
+          case "$KEY_ALIAS" in MARU_KEY_ALIAS=*) KEY_ALIAS="${KEY_ALIAS#*=}";; esac
+          case "$KEY_PASSWORD" in MARU_KEYSTORE_PASSWORD=*) KEY_PASSWORD="${KEY_PASSWORD#*=}";; esac
+          case "$STORE_PASSWORD" in MARU_KEYSTORE_PASSWORD=*) STORE_PASSWORD="${STORE_PASSWORD#*=}";; esac
+          test -n "$KEYSTORE_B64" || { echo "Missing keystore Base64"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "Missing key alias"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "Missing key password"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "Missing store password"; exit 1; }
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/maru-ghar-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/maru-ghar-release.jks" -storepass "$STORE_PASSWORD" >/dev/null
+          keytool -list -keystore "$RUNNER_TEMP/maru-ghar-release.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          {
+            echo "MG_KEYSTORE_PATH=$RUNNER_TEMP/maru-ghar-release.jks"
+            echo "MG_KEY_ALIAS=$KEY_ALIAS"
+            echo "MG_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "MG_STORE_PASSWORD=$STORE_PASSWORD"
+          } >> "$GITHUB_ENV"
+          echo "Keystore decoded; store password and alias validated."
       - name: Install dependencies and build web assets
         run: |
           npm install --ignore-scripts
@@ -49,14 +68,8 @@ jobs:
           npx cap sync android
       - name: Configure release signing
         shell: bash
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          MG_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          MG_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          MG_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          MG_KEYSTORE_PATH: ${{ runner.temp }}/maru-ghar-release.jks
         run: |
-          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/maru-ghar-release.jks"
+          test -s "$MG_KEYSTORE_PATH"
           python3 - <<'PY'
           from pathlib import Path
           p = Path("android/app/build.gradle")
@@ -88,11 +101,6 @@ jobs:
           p.write_text(s)
           PY
       - name: Build signed APK and Play Store AAB
-        env:
-          MG_KEYSTORE_PATH: ${{ runner.temp }}/maru-ghar-release.jks
-          MG_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          MG_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          MG_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
