@@ -1,5 +1,7 @@
 name: Maru Ghar Signed Android Release
 on:
+  push:
+    branches: [maru-ghar-live-site-apk]
   workflow_dispatch:
 permissions:
   contents: read
