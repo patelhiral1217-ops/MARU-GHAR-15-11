@@ -93,5 +93,8 @@
   installClock();addSettingsActions();brandLoginDialog();removeDuplicateAdminLogin();removeInlineMapEmi();polish();
   window.addEventListener('mg-language-changed',function(){var b=$('#mgLoginBrandName');if(b)b.textContent=tr('login');var k=$('#mgLiveClock');if(k){var e=new Event('mg-language-changed');}});
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+ // This file is loaded with defer. At that point readyState is often 'interactive',
+ // but DOMContentLoaded has not fired yet. The settings overlay is created by an
+ // earlier DOMContentLoaded handler, so run after that handler to attach its actions.
+ if(document.readyState==='loading'||document.readyState==='interactive')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
