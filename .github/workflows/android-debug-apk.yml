@@ -44,6 +44,11 @@ jobs:
           cp google-services.json android/app/google-services.json
           grep -q "com.google.gms.google-services" android/build.gradle || sed -i "/dependencies {/a\\        classpath 'com.google.gms:google-services:4.4.2'" android/build.gradle
           grep -q "com.google.gms.google-services" android/app/build.gradle || sed -i "/apply plugin: 'com.android.application'/a\\apply plugin: 'com.google.gms.google-services'" android/app/build.gradle
+      - name: Generate approved Maru Ghar Android app icons
+        run: |
+          mkdir -p assets
+          cp maru-ghar-approved-app-icon.png assets/logo.png
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#006837' --iconBackgroundColorDark '#006837'
       - name: Build debug APK
         run: |
           cd android
