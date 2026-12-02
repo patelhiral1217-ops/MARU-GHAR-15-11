@@ -89,6 +89,11 @@ jobs:
           p.write_text(s)
           PY
       - name: Build signed APK and Play Store AAB
+        env:
+          MG_KEYSTORE_PATH: ${{ runner.temp }}/maru-ghar-release.jks
+          MG_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          MG_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MG_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
