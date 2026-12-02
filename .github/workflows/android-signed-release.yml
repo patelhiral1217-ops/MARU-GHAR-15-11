@@ -83,8 +83,8 @@ jobs:
           if release_pos < 0:
               raise SystemExit("Could not find release buildType; refusing unsafe signing edit.")
           release_end = release_pos + len(release_marker)
-          if "signingConfig signingConfigs.release" not in s[release_pos:s.find("\\n        }", release_pos)]:
-              s = s[:release_end] + "\\n            signingConfig signingConfigs.release" + s[release_end:]
+          if "signingConfig signingConfigs.release" not in s[release_pos:s.find("\n        }", release_pos)]:
+              s = s[:release_end] + "\n            signingConfig signingConfigs.release" + s[release_end:]
           p.write_text(s)
           PY
       - name: Build signed APK and Play Store AAB
