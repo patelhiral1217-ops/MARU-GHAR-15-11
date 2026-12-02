@@ -38,6 +38,11 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
       - name: Sync Capacitor plugins and web assets
         run: npx cap sync android
+      - name: Generate approved Maru Ghar Android launcher icon
+        run: |
+          mkdir -p assets
+          cp maru-ghar-approved-app-icon.png assets/icon.png
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#006837' --iconBackgroundColorDark '#006837'
       - name: Configure Firebase Messaging for Android
         run: |
           test -f google-services.json
