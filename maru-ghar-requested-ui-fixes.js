@@ -89,9 +89,31 @@
    if((label.includes('property')||label.includes('પ્રોપર્ટી')||label.includes('प्रॉपर्टी'))&&(label.includes('sale')||label.includes('વેચાણ')||label.includes('बिक्री')))el.classList.add('mg-sale-search');
   });
  }
+ function restrictCities(){
+  var allowed=[['ગાંધીનગર','ગાંધીનગર'],['અમદાવાદ','અમદાવાદ']];
+  ['#cityFilter','#mgHeaderCity','select[name="city"]'].forEach(function(selector){
+   $(selector).forEach(function(select){
+    var current=select.value;
+    Array.prototype.slice.call(select.options).forEach(function(option){
+     var value=(option.value||option.textContent||'').trim();
+     var label=(option.textContent||'').trim();
+     var keep=value==='all'||label==='આખું ગુજરાત'||label==='બધા શહેરો'||allowed.some(function(city){return value===city[0]||label===city[1]});
+     if(!keep)option.remove();
+    });
+    if(select.id==='mgHeaderCity'&&!select.options.length){
+     allowed.forEach(function(city){var option=document.createElement('option');option.value=city[0];option.textContent=city[1];select.appendChild(option)});
+    }
+    if(current&&Array.prototype.some.call(select.options,function(option){return option.value===current}))select.value=current;
+    else if(select.id==='mgHeaderCity')select.value='ગાંધીનગર';
+   });
+  });
+ }
  function init(){
-  installClock();addSettingsActions();brandLoginDialog();removeDuplicateAdminLogin();removeInlineMapEmi();polish();
+  installClock();addSettingsActions();brandLoginDialog();removeDuplicateAdminLogin();removeInlineMapEmi();polish();restrictCities();
   window.addEventListener('mg-language-changed',function(){var b=$('#mgLoginBrandName');if(b)b.textContent=tr('login');var k=$('#mgLiveClock');if(k){var e=new Event('mg-language-changed');}});
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+ // This file is loaded with defer. At that point readyState is often 'interactive',
+ // but DOMContentLoaded has not fired yet. The settings overlay is created by an
+ // earlier DOMContentLoaded handler, so run after that handler to attach its actions.
+ if(document.readyState==='loading'||document.readyState==='interactive')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
