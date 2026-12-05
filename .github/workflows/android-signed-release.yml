@@ -61,6 +61,7 @@ jobs:
       - name: Install dependencies and build web assets
         run: |
           npm install --ignore-scripts
+          npm audit --audit-level=low
           npm run copy-web
       - name: Generate Android project if missing
         run: |
