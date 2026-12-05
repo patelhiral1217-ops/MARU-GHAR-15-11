@@ -325,12 +325,6 @@ $('addAreaBtn').addEventListener('click',async()=>{
   try{await setDoc(doc(db,'areas',id),{city,name,createdAt:serverTimestamp()});$('newAreaName').value='';$('areaStatus').textContent=name+' વિસ્તાર '+city+' માટે ઉમેરાયો.';await loadAreaAdmin(city);await loadAreaOptions($('adminCityField')?.value||'ગાંધીનગર');}
   catch(e){$('areaStatus').textContent='નિષ્ફળ: '+(e.code||e.message)+' (Firestore Rules Publish કર્યા?)';console.error(e)}
 });
-$('addCityBtn').addEventListener('click',async()=>{
-  const name=$('newCityName').value.trim(),en=$('newCityEn').value.trim();
-  if(name.length<2){$('cityStatus').textContent='શહેરનું નામ લખો.';return}
-  try{await setDoc(doc(db,'cities',encodeURIComponent(name).replace(/%/g,'_')),{name,nameEn:en,createdAt:serverTimestamp()});$('newCityName').value='';$('newCityEn').value='';$('cityStatus').textContent=name+' ઉમેરાયું. વેબ અને APK બંનેમાં હવે પસંદગીમાં દેખાશે.';await loadCityAdmin()}
-  catch(e){$('cityStatus').textContent='નિષ્ફળ: '+(e.code||e.message)+' (નવા Rules Publish કર્યા?)';console.error(e)}
-});
 $('fixCityBtn').addEventListener('click',async()=>{
   if(!confirm('જે લિસ્ટિંગમાં શહેર લખેલું નથી તે બધીમાં "ગાંધીનગર" સેટ કરવું છે?'))return;
   try{const s=await getDocs(collection(db,'listings'));let n=0;for(const d of s.docs){if(!d.data().city){await updateDoc(d.ref,{city:'ગાંધીનગર'});n++}}$('cityStatus').textContent=n+' લિસ્ટિંગમાં શહેર સેટ થયું.';await loadListings()}
