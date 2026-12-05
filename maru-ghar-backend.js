@@ -29,7 +29,21 @@ async function loadCities(){
   const list=mergeCities(extra);
   const cf=document.getElementById('cityFilter'); if(cf){cf.replaceChildren();list.forEach(([n,en])=>{const o=new Option(n,n);o.dataset.en=en||'';cf.appendChild(o)});cf.value=list.some(([n])=>n===currentCity)?currentCity:list[0][0];currentCity=cf.value;}
   const ff=document.getElementById('cityField'); if(ff){const cur=ff.value||'ગાંધીનગર';ff.replaceChildren();list.forEach(([n])=>ff.appendChild(new Option(n,n)));ff.value=list.some(([n])=>n===cur)?cur:list[0][0];}
+  if(ff) await loadAreas(ff.value,'areaField');
 }
+async function loadAreas(city,selectId){
+  const sel=document.getElementById(selectId);if(!sel)return;
+  const previous=sel.value;sel.replaceChildren(new Option('વિસ્તાર પસંદ કરો',''));
+  if(!city)return;
+  try{
+    const snap=await getDocs(query(collection(db,'areas'),where('city','==',city)));
+    snap.docs.map(d=>d.data().name).filter(Boolean).sort((a,b)=>a.localeCompare(b,'gu')).forEach(name=>sel.appendChild(new Option(name,name)));
+    if([...sel.options].some(o=>o.value===previous))sel.value=previous;
+  }catch(e){console.warn('areas load failed:',e);}
+}
+const publicCityField=document.getElementById('cityField');
+if(publicCityField)publicCityField.addEventListener('change',()=>loadAreas(publicCityField.value,'areaField'));
+
 function isTrustedMapsUrl(value){try{const u=new URL(String(value||''));return u.protocol==='https:'&&(['google.com','www.google.com','maps.google.com','maps.app.goo.gl','goo.gl'].includes(u.hostname.toLowerCase()))&&((u.hostname==='google.com'||u.hostname==='www.google.com')?u.pathname.startsWith('/maps'):u.hostname==='goo.gl'?u.pathname.startsWith('/maps'):true)}catch(_){return false}}
 function mapHref(p){const l=String(p.mapLink||'').trim();if(isTrustedMapsUrl(l))return l;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([p.location,p.city||'ગાંધીનગર','ગુજરાત'].filter(Boolean).join(', '));}
 // Private entry for the owner: tap the brand 7 times to open the admin login (login is still required).
