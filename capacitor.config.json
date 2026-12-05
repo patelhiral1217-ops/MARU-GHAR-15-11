@@ -2,5 +2,13 @@
   "appId": "in.marughar.gandhinagar",
   "appName": "Maru Ghar",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://maru-ghar-gandhinagar-8dbe4.web.app/",
+    "cleartext": false,
+    "androidScheme": "https",
+    "allowNavigation": [
+      "maru-ghar-gandhinagar-8dbe4.web.app"
+    ]
+  }
 }
