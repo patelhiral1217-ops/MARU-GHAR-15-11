@@ -20,16 +20,14 @@ const mgOldAlert=window.alert.bind(window),mgOldConfirm=window.confirm.bind(wind
 let db=null, auth=null, liveMode=false, lastListingDoc=null, loadingMore=false, hasMoreListings=true;
 const PAGE_SIZE=12;
 const ADMIN_UID='yJYiuaUE3KXVLVuWqLyLRH5owQJ3';
-// Default Gujarat cities. The admin can add more cities from the admin panel (stored in Firestore) - no rebuild needed.
+// MARU GHAR is currently limited to Gandhinagar only.
 const DEFAULT_CITIES=[["ગાંધીનગર", "Gandhinagar"]];
 let currentCity='ગાંધીનગર';
-function mergeCities(extra){const m=new Map(DEFAULT_CITIES.map(([n,e])=>[n,e]));(extra||[]).forEach(c=>{if(c&&c.name)m.set(c.name,c.nameEn||m.get(c.name)||'')});return [...m.entries()];}
 async function loadCities(){
-  let extra=[];try{const s=await getDocs(collection(db,'cities'));extra=s.docs.map(d=>d.data());}catch(e){console.warn('cities load failed (defaults used):',e);}
-  const list=mergeCities(extra);
-  const cf=document.getElementById('cityFilter'); if(cf){cf.replaceChildren();list.forEach(([n,en])=>{const o=new Option(n,n);o.dataset.en=en||'';cf.appendChild(o)});cf.value=list.some(([n])=>n===currentCity)?currentCity:list[0][0];currentCity=cf.value;}
-  const ff=document.getElementById('cityField'); if(ff){const cur=ff.value||'ગાંધીનગર';ff.replaceChildren();list.forEach(([n])=>ff.appendChild(new Option(n,n)));ff.value=list.some(([n])=>n===cur)?cur:list[0][0];}
-  if(ff) await loadAreas(ff.value,'areaField');
+  const list=DEFAULT_CITIES;
+  const cf=document.getElementById('cityFilter'); if(cf){cf.replaceChildren();list.forEach(([n,en])=>{const o=new Option(n,n);o.dataset.en=en||'';cf.appendChild(o)});cf.value='ગાંધીનગર';currentCity='ગાંધીનગર';}
+  const ff=document.getElementById('cityField'); if(ff){ff.replaceChildren(new Option('ગાંધીનગર','ગાંધીનગર'));ff.value='ગાંધીનગર';}
+  if(ff) await loadAreas('ગાંધીનગર','areaField');
 }
 async function loadAreas(city,selectId){
   const sel=document.getElementById(selectId);if(!sel)return;
