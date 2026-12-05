@@ -93,5 +93,5 @@
   installClock();addSettingsActions();brandLoginDialog();removeDuplicateAdminLogin();removeInlineMapEmi();polish();
   window.addEventListener('mg-language-changed',function(){var b=$('#mgLoginBrandName');if(b)b.textContent=tr('login');var k=$('#mgLiveClock');if(k){var e=new Event('mg-language-changed');}});
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+ if(document.readyState==='loading'||document.readyState==='interactive')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
