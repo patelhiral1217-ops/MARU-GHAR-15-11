@@ -270,8 +270,9 @@
     const unchanged=appliedLanguage===value;
     if(s)s.value=value;
     try{localStorage.setItem('mg_language',value);}catch(_){}
-    if(unchanged)return true;
-    apply();window.dispatchEvent(new Event('mg-language-changed'));return true;
+    apply();
+    if(!unchanged)window.dispatchEvent(new Event('mg-language-changed'));
+    return true;
   };
   const select=getSelect();
   if(select){
